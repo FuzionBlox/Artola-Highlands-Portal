@@ -1,8 +1,8 @@
-# Artola Highlands HOA Portal — API
+# Artola Highlands HOA Portal
 
 ## Overview
 
-REST API for the Artola Highlands HOA Portal. Built on Node.js + Express with PostgreSQL and JWT authentication.
+Full-stack HOA management system for Artola Highlands. Consists of a REST API backend (Express 5 + PostgreSQL + JWT) and a React + Vite frontend web app.
 
 ## Stack
 
@@ -12,11 +12,17 @@ REST API for the Artola Highlands HOA Portal. Built on Node.js + Express with Po
 - **TypeScript version**: 5.9
 - **API framework**: Express 5
 - **Database**: PostgreSQL + Drizzle ORM
-- **Auth**: JWT (jsonwebtoken + bcryptjs)
+- **Auth**: JWT (jsonwebtoken + bcryptjs) + Zustand (frontend state)
 - **Validation**: Zod (`zod/v4`), `drizzle-zod`
-- **API codegen**: Orval (from OpenAPI spec)
-- **Build**: esbuild (CJS bundle)
+- **API codegen**: Orval (from OpenAPI spec → React Query hooks)
+- **Frontend**: React + Vite, shadcn/ui, Tailwind CSS, wouter routing
+- **Build**: esbuild (API), Vite (frontend)
 - **File uploads**: multer (local disk storage under `uploads/`)
+
+## Artifacts
+
+- `artifacts/api-server` — Express REST API, port via `PORT` env var (default 8080)
+- `artifacts/hoa-portal` — React + Vite frontend, served at root `/`
 
 ## Key Commands
 
@@ -25,6 +31,12 @@ REST API for the Artola Highlands HOA Portal. Built on Node.js + Express with Po
 - `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from OpenAPI spec
 - `pnpm --filter @workspace/db run push` — push DB schema changes (dev only)
 - `pnpm --filter @workspace/api-server run dev` — run API server locally
+- `pnpm --filter @workspace/hoa-portal run dev` — run frontend locally
+
+## Demo Credentials
+
+- **Admin**: `admin@artola.com` / `admin123!`
+- **Owner**: `maria@artola.com` / `admin123!`
 
 ## API Endpoints
 
@@ -59,7 +71,7 @@ All routes are served under `/api`. Base URL: `/api`
 
 ### Projects
 - `GET /projects` — List HOA projects
-- `POST /projects` — Create project (admin only)
+- `POST /projects` — Create/update project (admin only)
 
 ### Delinquency
 - `GET /delinquency` — Owner's own delinquency status
@@ -79,7 +91,18 @@ Tables: `owners`, `lots`, `fee_schedules`, `extraordinary_fees`, `invoices`, `pa
 
 ## Auth
 
-JWT bearer tokens. Admin flag (`is_admin`) stored on owner record. Register endpoint is admin-only; seed the first admin directly in the DB.
+JWT bearer tokens. Admin flag (`is_admin`) stored on owner record. Register endpoint is admin-only; seed the first admin directly in the DB. Frontend uses Zustand store (`useAuth`) to persist token in localStorage, and injects it via `setAuthTokenGetter` from the API client.
+
+## Frontend Pages
+
+- `/login` — JWT login form
+- `/dashboard` — Owner overview: lots, delinquency status, unpaid invoices, recent payments
+- `/invoices` — Invoice table with payment modal (bank transfer, SINPE Móvil, credit card, cash)
+- `/payments` — Payment history
+- `/documents` — HOA document repository with download links
+- `/projects` — Community projects with budget progress bars and update timeline
+- `/delinquency` — Delinquency status, total due, interest breakdown
+- `/admin` — Admin panel (owners, fee schedule, invoice generation, project creation)
 
 ## Error Format
 

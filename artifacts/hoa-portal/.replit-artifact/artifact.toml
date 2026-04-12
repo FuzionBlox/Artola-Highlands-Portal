@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "HOA Portal"
+version = "1.0.0"
+id = "artifacts/hoa-portal"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 21273
+
+[services.development]
+run = "pnpm --filter @workspace/hoa-portal run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/hoa-portal", "run", "build" ]
+publicDir = "artifacts/hoa-portal/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "21273"
+BASE_PATH = "/"
