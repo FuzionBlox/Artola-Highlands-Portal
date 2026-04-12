@@ -2,14 +2,35 @@ openapi: 3.1.0
 info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
-  version: 0.1.0
-  description: API specification
+  version: 1.0.0
+  description: Artola Highlands HOA Portal API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: auth
+    description: Authentication
+  - name: owners
+    description: Owners and lots
+  - name: fees
+    description: Fee schedule
+  - name: invoices
+    description: Invoice management
+  - name: payments
+    description: Payment records
+  - name: documents
+    description: HOA documents
+  - name: projects
+    description: HOA projects
+  - name: delinquency
+    description: Delinquency tracking
+  - name: hacienda
+    description: Hacienda FE integration
+  - name: quickbooks
+    description: QuickBooks integration
+
 paths:
   /healthz:
     get:
@@ -24,7 +45,521 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /auth/register:
+    post:
+      operationId: registerOwner
+      tags: [auth]
+      summary: Register a new owner (admin only)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterBody"
+      responses:
+        "201":
+          description: Owner created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "400":
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /auth/login:
+    post:
+      operationId: loginOwner
+      tags: [auth]
+      summary: Authenticate owner
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginBody"
+      responses:
+        "200":
+          description: Authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LoginResponse"
+        "401":
+          description: Invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /owners/me:
+    get:
+      operationId: getMe
+      tags: [owners]
+      summary: Get logged-in owner profile
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Owner profile with lots
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OwnerWithLots"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /owners/{id}:
+    get:
+      operationId: getOwnerById
+      tags: [owners]
+      summary: Get any owner by ID (admin only)
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Owner with lots
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OwnerWithLots"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /owners/{id}/lots:
+    post:
+      operationId: assignLot
+      tags: [owners]
+      summary: Assign a lot to an owner (admin only)
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AssignLotBody"
+      responses:
+        "201":
+          description: Lot assigned
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Lot"
+        "400":
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /fees:
+    get:
+      operationId: getFees
+      tags: [fees]
+      summary: Get current fee rules
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Fee schedule
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FeeSchedule"
+    post:
+      operationId: createOrUpdateFees
+      tags: [fees]
+      summary: Create or update fee schedule (admin only)
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FeeScheduleBody"
+      responses:
+        "200":
+          description: Fee schedule saved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FeeSchedule"
+        "400":
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /invoices/generate:
+    post:
+      operationId: generateInvoices
+      tags: [invoices]
+      summary: Generate invoices for all owners (admin only)
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GenerateInvoicesBody"
+      responses:
+        "200":
+          description: Invoices generated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GenerateInvoicesResponse"
+        "400":
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /invoices:
+    get:
+      operationId: listInvoices
+      tags: [invoices]
+      summary: List invoices for logged-in owner
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Invoice list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Invoice"
+
+  /invoices/{id}:
+    get:
+      operationId: getInvoice
+      tags: [invoices]
+      summary: Get invoice details
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Invoice detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Invoice"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /invoices/{id}/pay:
+    post:
+      operationId: payInvoice
+      tags: [invoices]
+      summary: Record a payment for an invoice
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PayInvoiceBody"
+      responses:
+        "200":
+          description: Payment recorded
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Payment"
+        "400":
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /payments:
+    get:
+      operationId: listPayments
+      tags: [payments]
+      summary: List payments for logged-in owner
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Payment list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Payment"
+
+  /payments/quickbooks/webhook:
+    post:
+      operationId: quickbooksWebhook
+      tags: [payments]
+      summary: QuickBooks to App sync webhook
+      responses:
+        "200":
+          description: Webhook received
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  received:
+                    type: boolean
+                required:
+                  - received
+
+  /documents:
+    get:
+      operationId: listDocuments
+      tags: [documents]
+      summary: List all documents
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Document list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Document"
+    post:
+      operationId: uploadDocument
+      tags: [documents]
+      summary: Upload a document (admin only)
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/UploadDocumentBody"
+      responses:
+        "201":
+          description: Document uploaded
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Document"
+        "400":
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /projects:
+    get:
+      operationId: listProjects
+      tags: [projects]
+      summary: List active HOA projects
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Project list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Project"
+    post:
+      operationId: createOrUpdateProject
+      tags: [projects]
+      summary: Create or update a project (admin only)
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProjectBody"
+      responses:
+        "201":
+          description: Project created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Project"
+        "400":
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /delinquency:
+    get:
+      operationId: getMyDelinquency
+      tags: [delinquency]
+      summary: Get logged-in owner delinquency status
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Delinquency status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DelinquencyStatus"
+
+  /admin/delinquency:
+    get:
+      operationId: getAllDelinquency
+      tags: [delinquency]
+      summary: Get all delinquent owners (admin only)
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: All delinquent owners
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/OwnerDelinquency"
+
+  /hacienda/invoice/send:
+    post:
+      operationId: sendToHacienda
+      tags: [hacienda]
+      summary: Send invoice to Hacienda FE API (admin only)
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/HaciendaSendBody"
+      responses:
+        "200":
+          description: Hacienda response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HaciendaResponse"
+        "400":
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /quickbooks/invoice/create:
+    post:
+      operationId: createQuickbooksInvoice
+      tags: [quickbooks]
+      summary: Push invoice to QuickBooks
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/QuickbooksInvoiceBody"
+      responses:
+        "200":
+          description: QuickBooks invoice created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/QuickbooksInvoiceResponse"
+        "400":
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /quickbooks/payment/create:
+    post:
+      operationId: createQuickbooksPayment
+      tags: [quickbooks]
+      summary: Push payment to QuickBooks
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/QuickbooksPaymentBody"
+      responses:
+        "200":
+          description: QuickBooks payment created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/QuickbooksPaymentResponse"
+        "400":
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
 components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
   schemas:
     HealthStatus:
       type: object
@@ -34,3 +569,495 @@ components:
       required:
         - status
 
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: boolean
+        message:
+          type: string
+        code:
+          type: string
+      required:
+        - error
+        - message
+
+    RegisterBody:
+      type: object
+      properties:
+        name:
+          type: string
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+        language:
+          type: string
+        country:
+          type: string
+      required:
+        - name
+        - email
+        - password
+
+    AuthResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+        email:
+          type: string
+        token:
+          type: string
+      required:
+        - id
+        - email
+        - token
+
+    LoginBody:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+      required:
+        - email
+        - password
+
+    LoginResponse:
+      type: object
+      properties:
+        token:
+          type: string
+        owner:
+          $ref: "#/components/schemas/OwnerSummary"
+      required:
+        - token
+        - owner
+
+    OwnerSummary:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        language:
+          type: ["string", "null"]
+      required:
+        - id
+        - name
+
+    Lot:
+      type: object
+      properties:
+        id:
+          type: integer
+        lot_number:
+          type: integer
+        status:
+          type: string
+          enum: [vacant, house]
+      required:
+        - id
+        - lot_number
+        - status
+
+    OwnerWithLots:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        email:
+          type: string
+        lots:
+          type: array
+          items:
+            $ref: "#/components/schemas/Lot"
+      required:
+        - id
+        - name
+        - email
+        - lots
+
+    AssignLotBody:
+      type: object
+      properties:
+        lot_number:
+          type: integer
+        status:
+          type: string
+          enum: [vacant, house]
+      required:
+        - lot_number
+        - status
+
+    ExtraordinaryFee:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        amount:
+          type: number
+      required:
+        - id
+        - name
+        - amount
+
+    OrdinaryFees:
+      type: object
+      properties:
+        house:
+          type: number
+        vacant:
+          type: number
+      required:
+        - house
+        - vacant
+
+    FeeSchedule:
+      type: object
+      properties:
+        year:
+          type: integer
+        ordinary:
+          $ref: "#/components/schemas/OrdinaryFees"
+        extraordinary:
+          type: array
+          items:
+            $ref: "#/components/schemas/ExtraordinaryFee"
+      required:
+        - year
+        - ordinary
+        - extraordinary
+
+    FeeScheduleBody:
+      type: object
+      properties:
+        year:
+          type: integer
+        ordinary_house:
+          type: number
+        ordinary_vacant:
+          type: number
+      required:
+        - year
+        - ordinary_house
+        - ordinary_vacant
+
+    GenerateInvoicesBody:
+      type: object
+      properties:
+        period:
+          type: string
+          description: "Format: YYYY-MM"
+        type:
+          type: string
+          enum: [ordinary, extraordinary]
+      required:
+        - period
+        - type
+
+    GenerateInvoicesResponse:
+      type: object
+      properties:
+        created:
+          type: integer
+        period:
+          type: string
+      required:
+        - created
+        - period
+
+    HaciendaInfo:
+      type: object
+      properties:
+        clave:
+          type: ["string", "null"]
+        xml_url:
+          type: ["string", "null"]
+        pdf_url:
+          type: ["string", "null"]
+
+    Invoice:
+      type: object
+      properties:
+        id:
+          type: integer
+        owner_id:
+          type: integer
+        lot_id:
+          type: integer
+        period:
+          type: string
+        amount:
+          type: number
+        iva:
+          type: number
+        status:
+          type: string
+          enum: [unpaid, paid, overdue]
+        quickbooks_id:
+          type: ["string", "null"]
+        hacienda:
+          $ref: "#/components/schemas/HaciendaInfo"
+      required:
+        - id
+        - owner_id
+        - lot_id
+        - period
+        - amount
+        - iva
+        - status
+
+    PayInvoiceBody:
+      type: object
+      properties:
+        amount:
+          type: number
+        method:
+          type: string
+        reference:
+          type: ["string", "null"]
+      required:
+        - amount
+        - method
+
+    Payment:
+      type: object
+      properties:
+        id:
+          type: integer
+        invoice_id:
+          type: integer
+        owner_id:
+          type: integer
+        amount:
+          type: number
+        method:
+          type: string
+        reference:
+          type: ["string", "null"]
+        paid_at:
+          type: string
+          format: date-time
+      required:
+        - id
+        - invoice_id
+        - owner_id
+        - amount
+        - method
+        - paid_at
+
+    Document:
+      type: object
+      properties:
+        id:
+          type: integer
+        type:
+          type: string
+          enum: [minutes, budget, report]
+        title:
+          type: string
+        date:
+          type: string
+          format: date
+        language:
+          type: string
+        file_url:
+          type: string
+      required:
+        - id
+        - type
+        - title
+        - date
+        - language
+        - file_url
+
+    UploadDocumentBody:
+      type: object
+      properties:
+        type:
+          type: string
+          enum: [minutes, budget, report]
+        title:
+          type: string
+        date:
+          type: string
+        language:
+          type: string
+      required:
+        - type
+        - title
+        - date
+        - language
+
+    ProjectUpdate:
+      type: object
+      properties:
+        date:
+          type: string
+          format: date
+        text:
+          type: string
+      required:
+        - date
+        - text
+
+    Project:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        status:
+          type: string
+          enum: [planned, in_progress, completed, on_hold]
+        budget:
+          type: number
+        spent:
+          type: number
+        updates:
+          type: array
+          items:
+            $ref: "#/components/schemas/ProjectUpdate"
+      required:
+        - id
+        - name
+        - status
+        - budget
+        - spent
+        - updates
+
+    ProjectBody:
+      type: object
+      properties:
+        name:
+          type: string
+        status:
+          type: string
+          enum: [planned, in_progress, completed, on_hold]
+        budget:
+          type: number
+        spent:
+          type: number
+      required:
+        - name
+        - status
+        - budget
+
+    DelinquencyStatus:
+      type: object
+      properties:
+        owner_id:
+          type: integer
+        total_due:
+          type: number
+        invoices_unpaid:
+          type: integer
+        interest:
+          type: number
+        status:
+          type: string
+          enum: [current, delinquent]
+      required:
+        - owner_id
+        - total_due
+        - invoices_unpaid
+        - interest
+        - status
+
+    OwnerDelinquency:
+      type: object
+      properties:
+        owner_id:
+          type: integer
+        owner_name:
+          type: string
+        total_due:
+          type: number
+        invoices_unpaid:
+          type: integer
+        interest:
+          type: number
+        status:
+          type: string
+          enum: [current, delinquent]
+      required:
+        - owner_id
+        - owner_name
+        - total_due
+        - invoices_unpaid
+        - interest
+        - status
+
+    HaciendaSendBody:
+      type: object
+      properties:
+        invoice_id:
+          type: integer
+      required:
+        - invoice_id
+
+    HaciendaResponse:
+      type: object
+      properties:
+        status:
+          type: string
+        clave:
+          type: string
+        xml_url:
+          type: string
+        pdf_url:
+          type: string
+      required:
+        - status
+        - clave
+        - xml_url
+        - pdf_url
+
+    QuickbooksInvoiceBody:
+      type: object
+      properties:
+        invoice_id:
+          type: integer
+      required:
+        - invoice_id
+
+    QuickbooksInvoiceResponse:
+      type: object
+      properties:
+        quickbooks_id:
+          type: string
+        status:
+          type: string
+      required:
+        - quickbooks_id
+        - status
+
+    QuickbooksPaymentBody:
+      type: object
+      properties:
+        payment_id:
+          type: integer
+      required:
+        - payment_id
+
+    QuickbooksPaymentResponse:
+      type: object
+      properties:
+        quickbooks_id:
+          type: string
+        status:
+          type: string
+      required:
+        - quickbooks_id
+        - status

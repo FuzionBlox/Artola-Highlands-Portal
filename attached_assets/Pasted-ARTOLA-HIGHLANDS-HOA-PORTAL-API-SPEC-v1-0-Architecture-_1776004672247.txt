@@ -1,0 +1,283 @@
+ARTOLA HIGHLANDS HOA PORTAL — API SPEC (v1.0)
+Architecture:
+
+Backend: Node.js + Express
+
+Database: PostgreSQL
+
+Auth: JWT (email + password login)
+
+Integrations: QuickBooks Online API, Hacienda FE API (future)
+
+Format: JSON REST API
+
+1. AUTHENTICATION
+POST /auth/register
+Create an owner account (admin‑only).
+
+Body
+
+json
+{
+  "name": "John Doe",
+  "email": "john@example.com",
+  "password": "Secret123!",
+  "language": "en",
+  "country": "Canada"
+}
+Response
+
+json
+{
+  "id": 42,
+  "email": "john@example.com",
+  "token": "jwt-token"
+}
+POST /auth/login
+Authenticate owner.
+
+Body
+
+json
+{
+  "email": "john@example.com",
+  "password": "Secret123!"
+}
+Response
+
+json
+{
+  "token": "jwt-token",
+  "owner": {
+    "id": 42,
+    "name": "John Doe",
+    "language": "en"
+  }
+}
+2. OWNERS & LOTS
+GET /owners/me
+Returns logged‑in owner profile + lots.
+
+Response
+
+json
+{
+  "id": 42,
+  "name": "John Doe",
+  "email": "john@example.com",
+  "lots": [
+    { "id": 1, "lot_number": 36, "status": "vacant" },
+    { "id": 2, "lot_number": 37, "status": "house" }
+  ]
+}
+GET /owners/:id (admin only)
+Retrieve any owner.
+
+POST /owners/:id/lots (admin only)
+Assign a lot to an owner.
+
+Body
+
+json
+{
+  "lot_number": 36,
+  "status": "vacant"
+}
+3. FEES & BILLING
+GET /fees
+Returns current fee rules (ordinary + extraordinary).
+
+Response
+
+json
+{
+  "year": 2025,
+  "ordinary": {
+    "house": 720,
+    "vacant": 120
+  },
+  "extraordinary": [
+    { "id": 1, "name": "Road Repair", "amount": 150 }
+  ]
+}
+POST /fees (admin only)
+Create or update fee schedule.
+
+4. INVOICES
+POST /invoices/generate (admin only)
+Generate invoices for all owners for a given period.
+
+Body
+
+json
+{
+  "period": "2025-05",
+  "type": "ordinary"
+}
+Response
+
+json
+{
+  "created": 82,
+  "period": "2025-05"
+}
+GET /invoices
+List invoices for logged‑in owner.
+
+GET /invoices/:id
+Retrieve invoice details.
+
+Response
+
+json
+{
+  "id": 1001,
+  "owner_id": 42,
+  "lot_id": 1,
+  "period": "2025-05",
+  "amount": 60,
+  "iva": 7.8,
+  "status": "unpaid",
+  "quickbooks_id": "QB-123",
+  "hacienda": {
+    "clave": "506123456789",
+    "xml_url": "https://...",
+    "pdf_url": "https://..."
+  }
+}
+POST /invoices/:id/pay
+Record a payment (manual or automated).
+
+Body
+
+json
+{
+  "amount": 60,
+  "method": "bank_transfer",
+  "reference": "LAFISE-ABC123"
+}
+5. PAYMENTS
+GET /payments
+List payments for logged‑in owner.
+
+POST /payments/quickbooks/webhook
+QuickBooks → App sync endpoint.
+
+Triggered when:
+
+Invoice paid
+
+Payment recorded
+
+Customer updated
+
+6. DOCUMENTS (Minutes, Budgets, Reports)
+GET /documents
+List all documents.
+
+Response
+
+json
+[
+  {
+    "id": 1,
+    "type": "minutes",
+    "title": "AGM Minutes 2025",
+    "date": "2025-07-12",
+    "language": "bilingual",
+    "file_url": "https://..."
+  }
+]
+POST /documents (admin only)
+Upload a document.
+
+Body (multipart/form-data)
+
+file
+
+type
+
+title
+
+date
+
+language
+
+7. PROJECTS & ACTION PLANS
+GET /projects
+List active HOA projects (roads, servidumbre, water, gate).
+
+Response
+
+json
+[
+  {
+    "id": 1,
+    "name": "Road Maintenance 2025",
+    "status": "in_progress",
+    "budget": 5000,
+    "spent": 3200,
+    "updates": [
+      { "date": "2025-03-01", "text": "Drainage completed" }
+    ]
+  }
+]
+POST /projects (admin only)
+Create/update a project.
+
+8. DELINQUENCY & COLLECTIONS
+GET /delinquency
+Owner sees their own delinquency status.
+
+Response
+
+json
+{
+  "owner_id": 42,
+  "total_due": 480,
+  "invoices_unpaid": 4,
+  "interest": 12,
+  "status": "delinquent"
+}
+GET /admin/delinquency (admin only)
+Board sees all delinquent owners.
+
+9. HACIENDA INTEGRATION (future)
+POST /hacienda/invoice/send (admin only)
+Send invoice to Hacienda FE API.
+
+Body
+
+json
+{
+  "invoice_id": 1001
+}
+Response
+
+json
+{
+  "status": "accepted",
+  "clave": "506123456789",
+  "xml_url": "https://...",
+  "pdf_url": "https://..."
+}
+10. QUICKBOOKS INTEGRATION (future)
+POST /quickbooks/invoice/create
+Push invoice to QuickBooks.
+
+POST /quickbooks/payment/create
+Push payment to QuickBooks.
+
+11. SYSTEM HEALTH
+GET /health
+Basic uptime check.
+
+12. ERROR FORMAT
+All errors follow this structure:
+
+json
+{
+  "error": true,
+  "message": "Invalid credentials",
+  "code": "AUTH_FAILED"
+}
