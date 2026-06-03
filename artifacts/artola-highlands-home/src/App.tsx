@@ -407,14 +407,6 @@ function InfrastructureSection() {
               </div>
             </div>
           </FadeIn>
-          
-          <FadeIn delay={0.2} className="group overflow-hidden rounded-sm relative aspect-[16/9]">
-            <img 
-              src={img("images/satellite-view.png")} 
-              alt="Artola Highlands community layout" 
-              className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-            />
-          </FadeIn>
         </div>
       </div>
     </section>
