@@ -166,9 +166,6 @@ function TheVisionSection() {
                 className="w-full h-full object-cover"
               />
               <div className="absolute inset-0 shadow-[inset_0_0_80px_rgba(0,0,0,0.15)] pointer-events-none" />
-              <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/60 to-transparent p-6">
-                <p className="text-white/90 text-sm font-sans tracking-wider uppercase">Two lots · 2.5 acres · One family's vision</p>
-              </div>
             </FadeIn>
             <FadeIn delay={0.4} className="absolute -bottom-8 -right-4 md:-right-8 w-1/2 aspect-video border-4 border-background rounded-sm overflow-hidden shadow-xl hidden md:block">
               <img 
