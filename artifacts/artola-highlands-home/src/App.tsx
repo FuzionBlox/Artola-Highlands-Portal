@@ -57,8 +57,8 @@ function HeroSection() {
       <motion.div style={{ y, opacity }} className="absolute inset-0 w-full h-full">
         <div className="absolute inset-0 bg-black/40 z-10" />
         <img 
-          src={img("images/front-gate-1.jpeg")} 
-          alt="Artola Highlands Entrance" 
+          src={img("images/aerial-view.png")} 
+          alt="Artola Highlands Aerial View" 
           className="w-full h-full object-cover object-center"
         />
       </motion.div>
@@ -161,8 +161,8 @@ function TheVisionSection() {
           <div className="order-1 lg:order-2 relative pb-16 md:pb-0">
             <FadeIn delay={0.2} className="relative aspect-[4/3] overflow-hidden rounded-sm shadow-2xl">
               <img 
-                src={img("images/family-resort.jpg")} 
-                alt="Multi-generational family estate at Artola Highlands — pool, homes and mountain backdrop" 
+                src={img("images/dream-home.png")} 
+                alt="Estate vision at Artola Highlands — architectural rendering with mountain backdrop" 
                 className="w-full h-full object-cover"
               />
               <div className="absolute inset-0 shadow-[inset_0_0_80px_rgba(0,0,0,0.15)] pointer-events-none" />
@@ -319,7 +319,7 @@ function LifestyleSection() {
     <section className="relative py-40 overflow-hidden bg-primary/95 text-primary-foreground">
       <div className="absolute inset-0 opacity-20 mix-blend-overlay">
         <img 
-          src={img("images/front-gate-2.jpeg")} 
+          src={img("images/peaceful-lot.png")} 
           alt="Texture" 
           className="w-full h-full object-cover grayscale"
         />
@@ -351,8 +351,8 @@ function LifestyleSection() {
             <motion.div style={{ y }} className="relative z-20 grid grid-cols-2 gap-4">
               <div className="col-span-2 overflow-hidden rounded-sm shadow-2xl">
                 <img 
-                  src={img("images/family-resort.jpg")} 
-                  alt="Family resort compound — pool, twin homes and mountain views" 
+                  src={img("images/playas-del-coco.png")} 
+                  alt="Coastal landscape near Artola Highlands" 
                   className="w-full h-auto object-cover"
                 />
               </div>
@@ -396,8 +396,8 @@ function InfrastructureSection() {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
           <FadeIn className="group overflow-hidden rounded-sm relative aspect-[16/9]">
             <img 
-              src={img("images/front-gate-1.jpeg")} 
-              alt="Front Gate" 
+              src={img("images/aerial-view.png")} 
+              alt="Artola Highlands community aerial view" 
               className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent flex items-end p-8">
@@ -410,8 +410,8 @@ function InfrastructureSection() {
           
           <FadeIn delay={0.2} className="group overflow-hidden rounded-sm relative aspect-[16/9]">
             <img 
-              src={img("images/front-gate-2.jpeg")} 
-              alt="Community Infrastructure" 
+              src={img("images/satellite-view.png")} 
+              alt="Artola Highlands community layout" 
               className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent flex items-end p-8">
