@@ -562,7 +562,7 @@ function TopNav() {
   return (
     <div className="fixed top-0 right-0 z-50 p-4 md:p-6">
       <a
-        href="/login"
+        href="/portal/login"
         data-testid="link-hoa-portal"
         className="inline-flex items-center gap-2 bg-[#C8A96E] hover:bg-[#B8955A] border border-[#A07840] text-white text-sm font-sans tracking-wide px-5 py-2.5 rounded-sm transition-all duration-200 hover:scale-105 shadow-lg"
       >

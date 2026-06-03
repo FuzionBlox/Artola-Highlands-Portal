@@ -1,5 +1,5 @@
 kind = "web"
-previewPath = "/artola-highlands-home/"
+previewPath = "/"
 title = "Artola Highlands — Home"
 version = "1.0.0"
 id = "artifacts/artola-highlands-home"
@@ -11,7 +11,7 @@ version = "1.0.0"
 
 [[services]]
 name = "web"
-paths = [ "/artola-highlands-home/" ]
+paths = [ "/" ]
 localPort = 23590
 
 [services.development]
@@ -28,4 +28,4 @@ to = "/index.html"
 
 [services.env]
 PORT = "23590"
-BASE_PATH = "/artola-highlands-home/"
+BASE_PATH = "/"
