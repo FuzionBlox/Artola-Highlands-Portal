@@ -558,9 +558,25 @@ function Footer() {
   );
 }
 
+function TopNav() {
+  return (
+    <div className="fixed top-0 right-0 z-50 p-4 md:p-6">
+      <a
+        href="/login"
+        data-testid="link-hoa-portal"
+        className="inline-flex items-center gap-2 bg-white/10 hover:bg-white/20 backdrop-blur-md border border-white/30 text-white text-sm font-sans tracking-wide px-5 py-2.5 rounded-sm transition-all duration-200 hover:scale-105 shadow-lg"
+      >
+        HOA Portal
+        <ArrowRight size={14} />
+      </a>
+    </div>
+  );
+}
+
 function Home() {
   return (
     <div className="min-h-[100dvh] w-full bg-background selection:bg-primary selection:text-white">
+      <TopNav />
       <HeroSection />
       <TheVisionSection />
       <TheLandSection />
