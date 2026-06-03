@@ -158,19 +158,22 @@ function TheVisionSection() {
             </FadeIn>
           </div>
           
-          <div className="order-1 lg:order-2 relative">
-            <FadeIn delay={0.2} className="relative aspect-[4/5] overflow-hidden rounded-sm">
+          <div className="order-1 lg:order-2 relative pb-16 md:pb-0">
+            <FadeIn delay={0.2} className="relative aspect-[4/3] overflow-hidden rounded-sm shadow-2xl">
+              <img 
+                src={img("images/family-resort.jpg")} 
+                alt="Multi-generational family estate at Artola Highlands — pool, homes and mountain backdrop" 
+                className="w-full h-full object-cover"
+              />
+              <div className="absolute inset-0 shadow-[inset_0_0_80px_rgba(0,0,0,0.15)] pointer-events-none" />
+              <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/60 to-transparent p-6">
+                <p className="text-white/90 text-sm font-sans tracking-wider uppercase">Two lots · 2.5 acres · One family's vision</p>
+              </div>
+            </FadeIn>
+            <FadeIn delay={0.4} className="absolute -bottom-8 -right-4 md:-right-8 w-1/2 aspect-video border-4 border-background rounded-sm overflow-hidden shadow-xl hidden md:block">
               <img 
                 src={img("images/aerial-view.png")} 
                 alt="Aerial view of Guanacaste highlands" 
-                className="w-full h-full object-cover"
-              />
-              <div className="absolute inset-0 shadow-[inset_0_0_100px_rgba(0,0,0,0.1)] pointer-events-none" />
-            </FadeIn>
-            <FadeIn delay={0.4} className="absolute -bottom-12 -left-12 w-2/3 aspect-square border-8 border-background rounded-sm overflow-hidden hidden md:block">
-              <img 
-                src={img("images/peaceful-lot.png")} 
-                alt="Peaceful tropical lot" 
                 className="w-full h-full object-cover"
               />
             </FadeIn>
@@ -345,12 +348,28 @@ function LifestyleSection() {
           </div>
           
           <div className="lg:col-span-7 relative">
-            <motion.div style={{ y }} className="relative z-20">
-              <img 
-                src={img("images/dream-home.png")} 
-                alt="Architectural Render of a Dream Home" 
-                className="w-full h-auto shadow-2xl rounded-sm"
-              />
+            <motion.div style={{ y }} className="relative z-20 grid grid-cols-2 gap-4">
+              <div className="col-span-2 overflow-hidden rounded-sm shadow-2xl">
+                <img 
+                  src={img("images/family-resort.jpg")} 
+                  alt="Family resort compound — pool, twin homes and mountain views" 
+                  className="w-full h-auto object-cover"
+                />
+              </div>
+              <div className="overflow-hidden rounded-sm shadow-lg aspect-video">
+                <img 
+                  src={img("images/dream-home.png")} 
+                  alt="Architectural vision" 
+                  className="w-full h-full object-cover"
+                />
+              </div>
+              <div className="overflow-hidden rounded-sm shadow-lg aspect-video">
+                <img 
+                  src={img("images/peaceful-lot.png")} 
+                  alt="Tropical lot" 
+                  className="w-full h-full object-cover"
+                />
+              </div>
             </motion.div>
             <div className="absolute -inset-4 border border-white/20 z-10 translate-x-8 translate-y-8 pointer-events-none hidden md:block" />
           </div>
