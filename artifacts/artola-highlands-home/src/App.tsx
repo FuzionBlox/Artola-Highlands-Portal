@@ -564,7 +564,7 @@ function TopNav() {
       <a
         href="/login"
         data-testid="link-hoa-portal"
-        className="inline-flex items-center gap-2 bg-white/10 hover:bg-white/20 backdrop-blur-md border border-white/30 text-white text-sm font-sans tracking-wide px-5 py-2.5 rounded-sm transition-all duration-200 hover:scale-105 shadow-lg"
+        className="inline-flex items-center gap-2 bg-[#C8A96E] hover:bg-[#B8955A] border border-[#A07840] text-white text-sm font-sans tracking-wide px-5 py-2.5 rounded-sm transition-all duration-200 hover:scale-105 shadow-lg"
       >
         HOA Portal
         <ArrowRight size={14} />
