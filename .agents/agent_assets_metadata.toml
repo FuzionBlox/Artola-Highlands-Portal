@@ -1,0 +1,26 @@
+uploads = []
+outputs = []
+
+[[generated]]
+id = "u6_V_D6uYWwGjcPdf3cPh"
+uri = "file://artifacts/artola-highlands-home/public/images/aerial-view.png"
+type = "image"
+title = "Aerial view of Guanacaste highlands"
+
+[[generated]]
+id = "StUppmcbRTYYP1bzpm_DR"
+uri = "file://artifacts/artola-highlands-home/public/images/peaceful-lot.png"
+type = "image"
+title = "Peaceful 1.25-acre tropical lot"
+
+[[generated]]
+id = "TsfRyv1CYogqedIX6kMjX"
+uri = "file://artifacts/artola-highlands-home/public/images/playas-del-coco.png"
+type = "image"
+title = "Playas del Coco beach town"
+
+[[generated]]
+id = "u4i_sN-WtbKTHn6kXxKMs"
+uri = "file://artifacts/artola-highlands-home/public/images/dream-home.png"
+type = "image"
+title = "Dream home architectural render"
